@@ -128,7 +128,11 @@ export function requireAdminAuth(req: Request, res: Response, next: NextFunction
 
   const authHeader = req.headers.authorization || '';
   const bearerMatch = authHeader.match(/^Bearer\s+(.+)$/i);
-  const token = customToken || (bearerMatch ? bearerMatch[1].trim() : '');
+
+  const bodyObj = req.body as Record<string, unknown> | undefined;
+  const bodyToken = typeof bodyObj?.adminToken === 'string' ? bodyObj.adminToken.trim() : '';
+
+  const token = customToken || bodyToken || (bearerMatch ? bearerMatch[1].trim() : '');
 
   if (!token || !verifySessionToken(token)) {
     res.status(401).json({ error: 'Unauthorized. Please unlock with your admin passcode.' });

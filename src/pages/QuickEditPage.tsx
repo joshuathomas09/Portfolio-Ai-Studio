@@ -49,9 +49,11 @@ async function parseSafeJson<T>(res: Response): Promise<T> {
   } catch {
     if (text.trim().toLowerCase().startsWith('<!doctype') || text.trim().startsWith('<')) {
       const titleMatch = text.match(/<title[^>]*>([^<]+)<\/title>/i);
-      const titleHint = titleMatch ? ` (${titleMatch[1].trim()})` : '';
+      const titleHint = titleMatch ? `title="${titleMatch[1].trim()}"` : 'no title';
+      const urlHint = res.url ? `, url=${res.url}` : '';
+      const redirHint = res.redirected ? ', redirected=true' : '';
       throw new Error(
-        `Server returned an HTML response (HTTP ${res.status}${titleHint}). Please refresh the page and unlock Quick Sync again.`
+        `Server returned an HTML response (HTTP ${res.status}, ${titleHint}${urlHint}${redirHint}).`
       );
     }
     throw new Error(text.slice(0, 160) || `Unexpected server response (HTTP ${res.status}).`);
@@ -191,9 +193,9 @@ export function QuickEditPage() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-Portfolio-Admin-Token': adminToken,
         },
         body: JSON.stringify({
+          adminToken,
           fileName: file.name,
           base64Content,
           commitMessage: `Add ${file.name} via Quick Edit Studio`,
@@ -432,9 +434,9 @@ export function QuickEditPage() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-Portfolio-Admin-Token': adminToken,
         },
         body: JSON.stringify({
+          adminToken,
           profileHeadline: headline.trim(),
           aboutParagraphs,
           projects,

@@ -213,12 +213,14 @@ export function HomePage() {
             transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-5"
           >
-            <div className="relative overflow-hidden rounded-2xl border border-[#2B224A] bg-[#140F24]">
+            <div className="relative mx-auto aspect-[912/1162] w-full max-w-[440px] overflow-hidden rounded-2xl border border-[#2B224A] bg-[#140F24] lg:max-w-[912px]">
               <ResilientImage
                 src={data?.profile.avatarUrl || '/api/github-asset?file=Joshua1.jpg'}
                 alt="Joshua Thomas portrait"
                 fallbackTitle="Joshua Thomas"
-                className="aspect-[4/4.4] w-full"
+                width={912}
+                height={1162}
+                className="aspect-[912/1162] h-full w-full"
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0814]/90 via-[#0B0814]/15 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">

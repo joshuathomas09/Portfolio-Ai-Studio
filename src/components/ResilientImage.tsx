@@ -6,6 +6,8 @@ interface ResilientImageProps {
   alt: string;
   fallbackTitle: string;
   className?: string;
+  width?: number;
+  height?: number;
 }
 
 export function ResilientImage({
@@ -13,6 +15,8 @@ export function ResilientImage({
   alt,
   fallbackTitle,
   className = '',
+  width,
+  height,
 }: ResilientImageProps) {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -42,6 +46,8 @@ export function ResilientImage({
       <img
         src={src}
         alt={alt}
+        width={width}
+        height={height}
         referrerPolicy="no-referrer"
         onLoad={() => setLoaded(true)}
         onError={() => setFailed(true)}

@@ -129,6 +129,13 @@ async function createServer() {
     }
   });
 
+  app.use('/api/admin', (req, res, next) => {
+    res.on('finish', () => {
+      console.log(`[admin] ${req.method} ${req.originalUrl} -> ${res.statusCode}`);
+    });
+    next();
+  });
+
   // Admin Quick Edit authentication & GitHub publishing endpoints
   app.get('/api/admin/status', (_req, res) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -159,8 +166,8 @@ async function createServer() {
 
   app.post(
     '/api/admin/upload',
-    requireAdminAuth,
     uploadJson,
+    requireAdminAuth,
     async (req, res) => {
       const body = req.body as Record<string, unknown> | undefined;
       const fileName = typeof body?.fileName === 'string' ? body.fileName : '';
@@ -217,8 +224,8 @@ async function createServer() {
     }
   };
 
-  app.post('/api/admin/portfolio', requireAdminAuth, mediumJson, handlePortfolioUpdate);
-  app.put('/api/admin/portfolio', requireAdminAuth, mediumJson, handlePortfolioUpdate);
+  app.post('/api/admin/portfolio', mediumJson, requireAdminAuth, handlePortfolioUpdate);
+  app.put('/api/admin/portfolio', mediumJson, requireAdminAuth, handlePortfolioUpdate);
 
   // Validated contact form submission endpoint
   app.post('/api/contact', smallJson, (req, res) => {
