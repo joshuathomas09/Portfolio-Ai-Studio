@@ -215,7 +215,7 @@ export function HomePage() {
           >
             <div className="relative mx-auto aspect-[912/1162] w-full max-w-[440px] overflow-hidden rounded-2xl border border-[#2B224A] bg-[#140F24] lg:max-w-[912px]">
               <ResilientImage
-                src={data?.profile.avatarUrl || '/api/github-asset?file=Joshua1.jpg'}
+                src={data?.profile.avatarUrl || '/api/github-asset?file=Joshua_Pic.png'}
                 alt="Joshua Thomas portrait"
                 fallbackTitle="Joshua Thomas"
                 width={912}

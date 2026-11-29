@@ -47,6 +47,7 @@ const cache: CacheState = {
   latestReadmeText: '',
   previewAssets: new Map(),
   allowedFiles: new Set([
+    'Joshua_Pic.png',
     'Joshua1.jpg',
     'JoshuaPic.jpg.jpeg',
     'JoshuaPic1.jpg.jpeg',
@@ -641,6 +642,7 @@ function buildAutoSeededAdditions(
     'readme.md',
     '_config.yml',
     '.gitignore',
+    'joshua_pic.png',
     'joshua1.jpg',
     'joshuapic.jpg.jpeg',
     'joshuapic1.jpg.jpeg',
@@ -758,8 +760,8 @@ Developed a Tuned Random Forest bankruptcy prediction tool for US publicly trade
         'I am a freelance Data & AI Professional open to full-time and contract opportunities, with hands-on experience in Python, SQL, Excel, Power BI, Tableau, and Microsoft Power Platform. Through real-world and academic projects, I have built predictive models for insurance pricing, fraud detection dashboards, and automated reporting systems.',
         'Previously, I completed an AI Operations & Learning Enablement traineeship at KPIT Technologies and worked as a Counselling Coordinator at Fair Future Overseas Educational Consultancy, where I improved client response efficiency by 20% through structured CRM analytics.',
       ],
-      portraitFile: 'Joshua1.jpg',
-      avatarUrl: buildGithubRawAssetUrl('Joshua1.jpg'),
+      portraitFile: 'Joshua_Pic.png',
+      avatarUrl: buildGithubRawAssetUrl('Joshua_Pic.png'),
     },
     projects,
     unlinkedRepoFiles: [
@@ -904,9 +906,10 @@ export async function getPortfolioData(forceRefresh = false): Promise<PortfolioP
       .find((l) => l && !l.startsWith('#') && !l.startsWith('<!--'));
 
     const portraitCandidate =
+      contentsJson.find((c) => c.name === 'Joshua_Pic.png')?.name ||
       contentsJson.find((c) => c.name === 'Joshua1.jpg')?.name ||
       contentsJson.find((c) => c.name.toLowerCase().startsWith('joshua') && /\.(jpg|jpeg|png)$/i.test(c.name))?.name ||
-      'Joshua1.jpg';
+      'Joshua_Pic.png';
 
     const latestCommit = Array.isArray(commitsJson) && commitsJson[0] ? commitsJson[0] : null;
 
@@ -1073,6 +1076,11 @@ export async function uploadFileToGitHub(params: {
 
   if (!putRes.ok) {
     const errText = await putRes.text();
+    if (putRes.status === 403 && errText.includes('Resource not accessible by personal access token')) {
+      throw new Error(
+        `GitHub rejected the upload (403): Your GITHUB_TOKEN does not have Contents: Read and write permission for ${GITHUB_OWNER}/${GITHUB_REPO}. Update the token permissions in GitHub and replace GITHUB_TOKEN in Secrets.`
+      );
+    }
     throw new Error(`GitHub upload failed (${putRes.status}): ${errText.slice(0, 180)}`);
   }
 
@@ -1425,6 +1433,11 @@ export async function publishPortfolioEditsToGitHub(edits: PortfolioEditsInput):
 
   if (!putRes.ok) {
     const errText = await putRes.text();
+    if (putRes.status === 403 && errText.includes('Resource not accessible by personal access token')) {
+      throw new Error(
+        `GitHub rejected the update (403): Your GITHUB_TOKEN does not have Contents: Read and write permission for ${GITHUB_OWNER}/${GITHUB_REPO}. Update the token permissions in GitHub and replace GITHUB_TOKEN in Secrets.`
+      );
+    }
     throw new Error(`GitHub README update failed (${putRes.status}): ${errText.slice(0, 180)}`);
   }
 

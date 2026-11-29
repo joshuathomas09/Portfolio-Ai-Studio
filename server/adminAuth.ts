@@ -8,8 +8,29 @@ interface SaltedCredential {
 }
 
 const SESSION_TTL_MS = 2 * 60 * 60 * 1000;
-const SESSION_SECRET =
-  process.env.SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
+
+function resolveSessionSecret(): string {
+  const explicit = process.env.SESSION_SECRET?.trim();
+  if (explicit) return explicit;
+
+  const seedMaterial = [
+    process.env.PORTFOLIO_ADMIN_PASSCODE?.trim() || '',
+    process.env.GITHUB_TOKEN?.trim() || '',
+  ]
+    .filter(Boolean)
+    .join(':');
+
+  if (seedMaterial) {
+    return crypto
+      .createHmac('sha256', 'joshua-portfolio-session-v1')
+      .update(seedMaterial)
+      .digest('hex');
+  }
+
+  return crypto.randomBytes(32).toString('hex');
+}
+
+const SESSION_SECRET = resolveSessionSecret();
 
 let claimedCredential: SaltedCredential | null = null;
 
